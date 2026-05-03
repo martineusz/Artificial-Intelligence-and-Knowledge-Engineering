@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breakthrough AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Breakthrough</h1>
+        <div class="subtitle">AI Tournament Monitor</div>
+    </header>
+
+    <main>
+        <div class="settings-panel">
+            <div class="player-setting">
+                <h3>White</h3>
+                <div class="setting-row">
+                    <label>Heuristic</label>
+                    <select id="w_heuristic">
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Depth</label>
+                    <input type="number" id="w_depth" min="1" max="6" value="4">
+                </div>
+            </div>
+
+            <div class="player-setting">
+                <h3>Black</h3>
+                <div class="setting-row">
+                    <label>Heuristic</label>
+                    <select id="b_heuristic">
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Depth</label>
+                    <input type="number" id="b_depth" min="1" max="6" value="4">
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-top">
+            <button class="primary-btn" onclick="startNewGame()">Initialize Match</button>
+        </div>
+
+        <div class="game-container">
+            <div class="board" id="board">
+            </div>
+
+            <div class="status-panel">
+                <div class="stat-box">
+                    <span class="stat-label">Turn</span>
+                    <span class="stat-value mono" id="turnDisplay">-</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">To Move</span>
+                    <span class="stat-value" id="playerDisplay">-</span>
+                </div>
+            </div>
+            <div id="winnerDisplay" class="winner-text"></div>
+        </div>
+
+        <div class="vod-panel">
+            <input type="range" id="timeSlider" class="slider" min="0" max="0" value="0"
+                oninput="onSliderMove(this.value)">
+            <div class="vod-controls">
+                <button class="secondary-btn" onclick="prevMove()">Prev</button>
+                <button class="primary-btn auto-play-btn" id="autoPlayBtn" onclick="toggleAutoPlay()">Auto-Play</button>
+                <button class="secondary-btn" onclick="nextMove()">Next</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

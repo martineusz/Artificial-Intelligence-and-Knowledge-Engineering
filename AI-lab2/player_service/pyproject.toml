@@ -1,0 +1,11 @@
+[project]
+name = "player-service"
+version = "0.1.0"
+description = "Player Service for Breakthrough"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.103.1",
+    "httpx>=0.28.1",
+    "pydantic>=2.3.0",
+    "uvicorn>=0.23.2",
+]

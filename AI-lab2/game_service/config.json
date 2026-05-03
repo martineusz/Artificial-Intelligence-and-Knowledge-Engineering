@@ -1,0 +1,4 @@
+{
+  "heuristics": ["piece_count", "aggressive", "defensive", "adaptive", "weighted"],
+  "default_max_depth": 4
+}
