@@ -17,7 +17,9 @@ async def play_game(w_heuristic, b_heuristic):
         "player_b": {
             "heuristic_type": b_heuristic,
             "max_depth": depth
-        }
+        },
+        "rows": 10,
+        "cols": 10
     }
     
     async with httpx.AsyncClient(timeout=10.0) as client:

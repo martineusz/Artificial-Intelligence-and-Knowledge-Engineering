@@ -53,6 +53,22 @@
             </div>
         </div>
 
+        <div class="settings-panel board-settings">
+            <div class="player-setting" style="width: 100%;">
+                <h3>Board Size</h3>
+                <div style="display: flex; gap: 24px;">
+                    <div class="setting-row" style="flex: 1;">
+                        <label>Rows</label>
+                        <input type="number" id="board_rows" min="2" max="20" value="8">
+                    </div>
+                    <div class="setting-row" style="flex: 1;">
+                        <label>Cols</label>
+                        <input type="number" id="board_cols" min="2" max="20" value="8">
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="controls-top">
             <button class="primary-btn" onclick="startNewGame()">Initialize Match</button>
         </div>

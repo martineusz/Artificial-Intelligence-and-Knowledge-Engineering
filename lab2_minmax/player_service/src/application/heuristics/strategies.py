@@ -53,18 +53,36 @@ class DefensiveHeuristic(Heuristic):
         return score
 
 class WeightedHeuristic(Heuristic):
-    # Constants for weight tuning
-    # These values define the "personality" of your AI
-    W_PIECE_COUNT = 100    # Importance of keeping your pieces alive
-    W_PROGRESS    = 50     # Importance of moving toward the goal
-    W_SUPPORT     = 15     # Importance of diagonal protection (chains)
-    W_BLOCKING    = 20     # Importance of standing in front of an opponent
-    W_WIN_THREAT  = 1000   # Massive bonus for being 1-2 moves from winning
 
     def evaluate(self, board: List[List[str]], player: str) -> int:
         rows = len(board)
         cols = len(board[0])
         opponent = 'B' if player == 'W' else 'W'
+        
+        total_pieces = sum(1 for row in board for cell in row if cell in ['W', 'B'])
+        
+        num_piece_rows = 2 if rows >= 5 else 1
+        initial_pieces = 2 * cols * num_piece_rows
+        
+        if total_pieces > initial_pieces * 0.75:
+            w_piece_count = 120
+            w_progress    = 30
+            w_support     = 20
+            w_blocking    = 25
+            w_win_threat  = 1000
+        elif total_pieces > initial_pieces * 0.375:
+            w_piece_count = 100
+            w_progress    = 50
+            w_support     = 15
+            w_blocking    = 20
+            w_win_threat  = 1000
+        else:
+            w_piece_count = 60
+            w_progress    = 80
+            w_support     = 10
+            w_blocking    = 10
+            w_win_threat  = 2000
+
         score = 0
 
         for r in range(rows):
@@ -73,42 +91,29 @@ class WeightedHeuristic(Heuristic):
                 if cell == '.':
                     continue 
                 
-                # Determine multiplier (positive for player, negative for opponent)
                 is_player = (cell == player)
                 mult = 1 if is_player else -1
                 
-                # --- 1. Material Feature ---
-                piece_score = self.W_PIECE_COUNT
+                piece_score = w_piece_count
 
-                # --- 2. Progress Feature ---
-                # How many steps has this piece taken from its home row?
                 steps = r if cell == 'W' else (rows - 1 - r)
-                # Using squares (steps**2) makes advanced pieces much more valuable
-                piece_score += (steps ** 2) * self.W_PROGRESS
+                piece_score += (steps ** 2) * w_progress
 
-                # --- 3. Win Threat Feature ---
-                # If a piece is very close to the end, it's a high priority
                 if steps >= rows - 2:
-                    piece_score += self.W_WIN_THREAT
+                    piece_score += w_win_threat
 
-                # --- 4. Support (Defensive Chains) ---
-                # Checks if there is a friendly piece diagonally behind this one
                 if self._is_supported(board, r, c, cell):
-                    piece_score += self.W_SUPPORT
+                    piece_score += w_support
 
-                # --- 5. Blocking Feature ---
-                # Check if this piece is directly in front of an opponent piece
                 if self._is_blocking(board, r, c, cell):
-                    piece_score += self.W_BLOCKING
+                    piece_score += w_blocking
 
                 score += (piece_score * mult)
 
         return score
 
     def _is_supported(self, board, r, c, color) -> bool:
-        """Checks if a piece is protected diagonally from behind."""
         rows, cols = len(board), len(board[0])
-        # Direction to look 'backwards'
         dr = -1 if color == 'W' else 1
         
         for dc in [-1, 1]:
@@ -119,22 +124,18 @@ class WeightedHeuristic(Heuristic):
         return False
 
     def _is_blocking(self, board, r, c, color) -> bool:
-        """Checks if this piece is directly in front of an opponent."""
         rows = len(board)
-        # Direction an opponent of this color would be moving
         opp_dr = 1 if color == 'W' else -1
         nr = r + opp_dr
         
         if 0 <= nr < rows:
-            # If the piece directly ahead is an opponent, we are blocking them
             opponent_color = 'B' if color == 'W' else 'W'
             if board[nr][c] == opponent_color:
                 return True
         return False
 
-# Update the factory function
 def get_heuristic(h_type: str) -> Heuristic:
     if h_type == "aggressive": return DistanceHeuristic()
     if h_type == "defensive": return DefensiveHeuristic()
-    if h_type == "weighted": return WeightedHeuristic() # Added here
+    if h_type == "weighted": return WeightedHeuristic()
     return PieceCountHeuristic()

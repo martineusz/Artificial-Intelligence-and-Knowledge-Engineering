@@ -153,8 +153,6 @@ button {
 
 .board {
     display: grid;
-    grid-template-columns: repeat(8, 64px);
-    grid-template-rows: repeat(8, 64px);
     border: 1px solid var(--border-medium);
     background-color: var(--border-medium);
     gap: 1px;

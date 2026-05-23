@@ -9,10 +9,11 @@ class Board:
         self.last_move_to = None
 
     def initialize_standard_breakthrough(self):
-        for r in range(2):
+        num_piece_rows = 2 if self.rows >= 5 else 1
+        for r in range(num_piece_rows):
             for c in range(self.cols):
                 self.grid[r][c] = 'W'
-        for r in range(self.rows - 2, self.rows):
+        for r in range(self.rows - num_piece_rows, self.rows):
             for c in range(self.cols):
                 self.grid[r][c] = 'B'
 

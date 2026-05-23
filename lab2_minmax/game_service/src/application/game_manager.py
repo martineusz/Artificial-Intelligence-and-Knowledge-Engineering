@@ -35,7 +35,13 @@ class GameManager:
         }
 
     async def initialize_game_loop(self, config = None, game_id: str = ""):
-        self.state = GameState()
+        rows = 8
+        cols = 8
+        if config:
+            if hasattr(config, 'rows'): rows = config.rows
+            if hasattr(config, 'cols'): cols = config.cols
+            
+        self.state = GameState(rows=rows, cols=cols)
         self.turn_number = 1
         self.current_game_id = game_id or f"game-{int(asyncio.get_event_loop().time())}"
         
@@ -47,7 +53,7 @@ class GameManager:
                 self.players["B"]["max_depth"] = min(config.player_b.max_depth, 6)
                 self.players["B"]["heuristic"] = config.player_b.heuristic_type
                 
-        logger.info(f"Rozpoczynanie nowej gry: {self.current_game_id} (W: {self.players['W']}, B: {self.players['B']})")
+        logger.info(f"Rozpoczynanie nowej gry: {self.current_game_id} ({rows}x{cols}) (W: {self.players['W']}, B: {self.players['B']})")
         await self.request_next_move(self.current_game_id)
 
     async def request_next_move(self, game_id: str):

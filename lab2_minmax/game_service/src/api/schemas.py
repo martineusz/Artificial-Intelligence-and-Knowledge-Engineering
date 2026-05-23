@@ -30,4 +30,6 @@ class PlayerConfig(BaseModel):
 class StartGameRequest(BaseModel):
     player_w: Optional[PlayerConfig] = None
     player_b: Optional[PlayerConfig] = None
+    rows: int = 8
+    cols: int = 8
 

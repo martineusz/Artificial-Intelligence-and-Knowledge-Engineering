@@ -37,10 +37,18 @@ function initWebSocket() {
     };
 }
 
-function createBoardGrid() {
+function createBoardGrid(rows, cols) {
     boardEl.innerHTML = '';
-    for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
+    
+    // Calculate cell size so it fits on screen
+    const maxDimension = Math.max(rows, cols);
+    const cellSize = Math.min(64, Math.floor(600 / maxDimension));
+    
+    boardEl.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+    boardEl.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+    
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
             const cell = document.createElement('div');
             // Clean checker pattern based on grid logic
             cell.className = `cell ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
@@ -53,15 +61,28 @@ function createBoardGrid() {
 function renderState(state) {
     if (!state) return;
 
+    const rows = state.board.length;
+    const cols = state.board[0].length;
+    
+    // Check if board needs to be recreated (e.g., loaded first time)
+    if (boardEl.children.length !== rows * cols) {
+        createBoardGrid(rows, cols);
+    }
+
     // Clear pieces
-    for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
             const cell = document.getElementById(`cell-${r}-${c}`);
-            cell.innerHTML = '';
+            if (cell) cell.innerHTML = '';
             const pieceVal = state.board[r][c];
-            if (pieceVal !== '_') {
+            if (pieceVal !== '_' && cell) {
                 const piece = document.createElement('div');
                 piece.className = `piece ${pieceVal}`;
+                // scale piece if needed
+                const maxDimension = Math.max(rows, cols);
+                const cellSize = Math.min(64, Math.floor(600 / maxDimension));
+                piece.style.width = `${Math.max(12, cellSize - 20)}px`;
+                piece.style.height = `${Math.max(12, cellSize - 20)}px`;
                 cell.appendChild(piece);
             }
         }
@@ -152,7 +173,9 @@ async function startNewGame() {
         player_b: {
             heuristic_type: document.getElementById('b_heuristic').value,
             max_depth: parseInt(document.getElementById('b_depth').value)
-        }
+        },
+        rows: parseInt(document.getElementById('board_rows').value) || 8,
+        cols: parseInt(document.getElementById('board_cols').value) || 8
     };
 
     try {
@@ -200,6 +223,8 @@ async function loadHeuristics() {
 }
 
 // Initialization
-createBoardGrid();
+const initialRows = parseInt(document.getElementById('board_rows')?.value) || 8;
+const initialCols = parseInt(document.getElementById('board_cols')?.value) || 8;
+createBoardGrid(initialRows, initialCols);
 initWebSocket();
 loadHeuristics();
